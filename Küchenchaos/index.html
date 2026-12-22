@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNOXHULT ZERSTÖRUNGSSIMULATOR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="game">
+        <h1>🔨 KNOXHULT ZERSTÖRUNGSSIMULATOR</h1>
+        <p class="subtitle">Eine Küche. Ein Hammer. Keine Gnade.</p>
+
+        <div class="info">
+            <span>❤️ Leben: <b id="healthText">100</b>%</span>
+            <span>🔨 Schläge: <b id="hits">0</b></span>
+            <span>💥 Schaden: <b id="damage">0</b></span>
+        </div>
+
+        <div class="health-bar">
+            <div id="healthBar"></div>
+        </div>
+
+        <div class="canvas-wrap">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+
+        <p id="message">Die KNOXHULT wartet auf ihre Abreibung!</p>
+
+        <div class="controls">
+            <button id="resetButton">🔄 Küche neu aufbauen</button>
+        </div>
+
+        <p class="hint">
+            Bewege die Maus über die Küche und klicke zum Zuschlagen.
+            Auf dem Handy kannst du einfach tippen!
+        </p>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
