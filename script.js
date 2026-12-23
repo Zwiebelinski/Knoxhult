@@ -8,7 +8,7 @@ const H = 560;
 canvas.width = W;
 canvas.height = H;
 
-let health = 500;
+let health = 800;
 let hits = 0;
 let damage = 0;
 let destroyed = false;
@@ -33,7 +33,7 @@ const messages = [
 // Küche aufbauen
 function buildKitchen() {
 
-    health = 500;
+    health = 800;
     hits = 0;
     damage = 0;
     destroyed = false;
@@ -517,7 +517,7 @@ function updateUI() {
 
     const bar = document.getElementById("healthBar");
 
-    const percentage = (health / 500) * 100;
+    const percentage = (health / 800) * 100;
 
     bar.style.width = percentage + "%";
 
