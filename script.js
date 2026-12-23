@@ -517,7 +517,7 @@ function updateUI() {
 
     const bar = document.getElementById("healthBar");
 
-    const percentage = (health / 300) * 100;
+    const percentage = (health / 500) * 100;
 
     bar.style.width = percentage + "%";
 
