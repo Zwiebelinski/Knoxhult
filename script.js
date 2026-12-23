@@ -624,13 +624,15 @@ function hitKitchen(x, y) {
 
     hits++;
 
+    // Zufälliger Schaden zwischen 20 und 30
     let currentDamage = Math.floor(Math.random() * 11) + 20;
 
+    // Gesamtküche beschädigen
     health = Math.max(0, health - currentDamage);
     damage += currentDamage;
 
-    // Bauteil beschädigen
-    part.hp -= Math.floor(Math.random() * 11) + 20;
+    // Küchenteil bekommt denselben Schaden
+    part.hp -= currentDamage;
 
     // Risse und abgeplatzte Ecken erzeugen
     addDamageMarks(part, x, y);
