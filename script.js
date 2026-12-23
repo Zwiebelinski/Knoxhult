@@ -613,6 +613,17 @@ function breakPart(part) {
     );
 }
 
+function checkKitchenDestroyed() {
+
+    const allBroken = parts.every(part => part.broken);
+
+    if (allBroken && !destroyed) {
+        health = 0;
+        updateUI();
+        destroyEverything();
+    }
+}
+
 // Küche treffen
 function hitKitchen(x, y) {
 
