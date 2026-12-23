@@ -69,6 +69,7 @@ function buildKitchen() {
 }
 
 // Einzelnes Küchenteil
+
 function addPart(x, y, w, h, type) {
 
     parts.push({
@@ -79,9 +80,196 @@ function addPart(x, y, w, h, type) {
         vx: 0,
         vy: 0,
         angle: 0,
-        spin: 0
+        spin: 0,
+
+        // Neue dauerhafte Schäden
+        crackLines: [],
+        chips: []
     });
 }
+
+
+function addDamageMarks(part, hitX, hitY) {
+
+    // Trefferposition innerhalb des Bauteils
+    const localX = Math.max(5, Math.min(part.w - 5, hitX - part.x));
+    const localY = Math.max(5, Math.min(part.h - 5, hitY - part.y));
+
+    // Haupt-Riss
+    const length = 25 + Math.random() * 45;
+    const angle = Math.random() * Math.PI * 2;
+
+    const points = [
+        { x: localX, y: localY }
+    ];
+
+    let px = localX;
+    let py = localY;
+
+    for (let i = 0; i < 4; i++) {
+        px += Math.cos(angle + (Math.random() - 0.5)) * length / 4;
+        py += Math.sin(angle + (Math.random() - 0.5)) * length / 4;
+
+        px = Math.max(2, Math.min(part.w - 2, px));
+        py = Math.max(2, Math.min(part.h - 2, py));
+
+        points.push({ x: px, y: py });
+    }
+
+    part.crackLines.push(points);
+
+    // Kleine Seitenrisse
+    if (Math.random() < 0.75) {
+        const branch = [
+            points[1],
+            {
+                x: Math.max(2, Math.min(part.w - 2, points[1].x + (Math.random() - 0.5) * 35)),
+                y: Math.max(2, Math.min(part.h - 2, points[1].y + (Math.random() - 0.5) * 35))
+            }
+        ];
+
+        part.crackLines.push(branch);
+    }
+
+    // Nicht unendlich viele Risse speichern
+    if (part.crackLines.length > 35) {
+        part.crackLines.shift();
+    }
+
+    // Mit 35 % Wahrscheinlichkeit eine Ecke beschädigen
+    if (Math.random() < 0.35) {
+
+        const corners = [
+            { x: 0, y: 0 },
+            { x: part.w, y: 0 },
+            { x: 0, y: part.h },
+            { x: part.w, y: part.h }
+        ];
+
+        // Nächste Ecke zum Treffer suchen
+        let nearest = 0;
+        let shortest = Infinity;
+
+        corners.forEach((corner, index) => {
+            const distance = Math.hypot(
+                localX - corner.x,
+                localY - corner.y
+            );
+
+            if (distance < shortest) {
+                shortest = distance;
+                nearest = index;
+            }
+        });
+
+        part.chips.push({
+            corner: nearest,
+            size: 12 + Math.random() * 22
+        });
+
+        createParticles(hitX, hitY, 8);
+    }
+
+    // Splitter bei jedem Treffer
+    createSplinters(hitX, hitY, 3 + Math.floor(Math.random() * 5));
+}
+
+
+function drawDamageMarks(part, x, y) {
+
+    // Risse zeichnen
+    ctx.lineCap = "round";
+
+    part.crackLines.forEach(points => {
+
+        if (points.length < 2) return;
+
+        // Dunkler Riss
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x + points[0].x, y + points[0].y);
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(x + points[i].x, y + points[i].y);
+        }
+
+        ctx.stroke();
+
+        // Helle Kante des Risses
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.moveTo(x + points[0].x - 1, y + points[0].y - 1);
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(x + points[i].x - 1, y + points[i].y - 1);
+        }
+
+        ctx.stroke();
+    });
+
+    // Abgeplatzte Ecken
+    part.chips.forEach(chip => {
+
+        const s = chip.size;
+
+        ctx.fillStyle = "#76502f";
+        ctx.strokeStyle = "#3e3024";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        if (chip.corner === 0) {
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + s, y);
+            ctx.lineTo(x + s * 0.65, y + s * 0.45);
+            ctx.lineTo(x + s * 0.35, y + s);
+        } else if (chip.corner === 1) {
+            ctx.moveTo(x + part.w, y);
+            ctx.lineTo(x + part.w - s, y);
+            ctx.lineTo(x + part.w - s * 0.65, y + s * 0.45);
+            ctx.lineTo(x + part.w - s * 0.35, y + s);
+        } else if (chip.corner === 2) {
+            ctx.moveTo(x, y + part.h);
+            ctx.lineTo(x + s, y + part.h);
+            ctx.lineTo(x + s * 0.65, y + part.h - s * 0.45);
+            ctx.lineTo(x + s * 0.35, y + part.h - s);
+        } else {
+            ctx.moveTo(x + part.w, y + part.h);
+            ctx.lineTo(x + part.w - s, y + part.h);
+            ctx.lineTo(x + part.w - s * 0.65, y + part.h - s * 0.45);
+            ctx.lineTo(x + part.w - s * 0.35, y + part.h - s);
+        }
+
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    });
+}
+
+
+
+// Zusätzliche Holzsplitter
+function createSplinters(x, y, amount) {
+
+    for (let i = 0; i < amount; i++) {
+
+        particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 16,
+            vy: -Math.random() * 12 - 2,
+            life: 45 + Math.random() * 25,
+            size: 3 + Math.random() * 6,
+            color: Math.random() < 0.5 ? "#a87945" : "#d5b17b"
+        });
+    }
+}
+
+
 
 // Hintergrund zeichnen
 function drawBackground() {
@@ -274,7 +462,7 @@ function drawKitchen() {
                 );
             }
         }
-
+        drawDamageMarks(part, x, y);
         // Kratzer auf beschädigten Teilen
         if (part.hp < 28 && !part.broken) {
 
@@ -346,7 +534,7 @@ function updateParticles() {
         p.vy += 0.35;
         p.life--;
 
-        ctx.fillStyle = "#8b4513";
+        ctx.fillStyle = p.color || "#8b4513";
 
         ctx.globalAlpha = Math.max(0, p.life / 60);
 
@@ -419,6 +607,9 @@ function hitKitchen(x, y) {
 
     // Bauteil beschädigen
     part.hp -= Math.floor(Math.random() * 12) + 10;
+
+    // Risse und abgeplatzte Ecken erzeugen
+    addDamageMarks(part, x, y);
 
     // Backofen beschädigen
     if (part.type === "oven") {
