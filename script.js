@@ -663,6 +663,8 @@ function hitKitchen(x, y) {
         breakPart(part);
     }
 
+    checkKitchenDestroyed();
+
     // Trefferpartikel
     createParticles(x, y, 10);
 
