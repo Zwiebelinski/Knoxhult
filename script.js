@@ -89,54 +89,68 @@ function addPart(x, y, w, h, type) {
 }
 
 
+
 function addDamageMarks(part, hitX, hitY) {
 
     // Trefferposition innerhalb des Bauteils
-    const localX = Math.max(5, Math.min(part.w - 5, hitX - part.x));
-    const localY = Math.max(5, Math.min(part.h - 5, hitY - part.y));
+    const localX = Math.max(8, Math.min(part.w - 8, hitX - part.x));
+    const localY = Math.max(8, Math.min(part.h - 8, hitY - part.y));
 
-    // Haupt-Riss
-    const length = 25 + Math.random() * 45;
-    const angle = Math.random() * Math.PI * 2;
+    // Mehrere lange Risse in verschiedene Richtungen
+    const rayCount = 6 + Math.floor(Math.random() * 4);
 
-    const points = [
-        { x: localX, y: localY }
-    ];
+    for (let i = 0; i < rayCount; i++) {
 
-    let px = localX;
-    let py = localY;
+        const angle = (Math.PI * 2 / rayCount) * i
+                    + (Math.random() - 0.5) * 0.5;
 
-    for (let i = 0; i < 4; i++) {
-        px += Math.cos(angle + (Math.random() - 0.5)) * length / 4;
-        py += Math.sin(angle + (Math.random() - 0.5)) * length / 4;
+        const length = 35 + Math.random() * 65;
 
-        px = Math.max(2, Math.min(part.w - 2, px));
-        py = Math.max(2, Math.min(part.h - 2, py));
-
-        points.push({ x: px, y: py });
-    }
-
-    part.crackLines.push(points);
-
-    // Kleine Seitenrisse
-    if (Math.random() < 0.75) {
-        const branch = [
-            points[1],
-            {
-                x: Math.max(2, Math.min(part.w - 2, points[1].x + (Math.random() - 0.5) * 35)),
-                y: Math.max(2, Math.min(part.h - 2, points[1].y + (Math.random() - 0.5) * 35))
-            }
+        const points = [
+            { x: localX, y: localY }
         ];
 
-        part.crackLines.push(branch);
+        let px = localX;
+        let py = localY;
+
+        for (let j = 0; j < 3; j++) {
+
+            const distance = length / 3;
+
+            px += Math.cos(angle + (Math.random() - 0.5) * 0.5) * distance;
+            py += Math.sin(angle + (Math.random() - 0.5) * 0.5) * distance;
+
+            px = Math.max(2, Math.min(part.w - 2, px));
+            py = Math.max(2, Math.min(part.h - 2, py));
+
+            points.push({ x: px, y: py });
+        }
+
+        part.crackLines.push(points);
+
+        // Zusätzliche Seitenrisse
+        if (Math.random() < 0.85) {
+
+            const middle = points[1];
+
+            part.crackLines.push([
+                middle,
+                {
+                    x: Math.max(2, Math.min(part.w - 2,
+                        middle.x + (Math.random() - 0.5) * 55)),
+                    y: Math.max(2, Math.min(part.h - 2,
+                        middle.y + (Math.random() - 0.5) * 55))
+                }
+            ]);
+        }
     }
 
-    // Nicht unendlich viele Risse speichern
-    if (part.crackLines.length > 35) {
-        part.crackLines.shift();
+    // Risse begrenzen
+    if (part.crackLines.length > 100) {
+        part.crackLines.splice(0, part.crackLines.length - 100);
     }
 
-    // Mit 35 % Wahrscheinlichkeit eine Ecke beschädigen
+    // Ecken können weiterhin abplatzen
     if (Math.random() < 0.35) {
 
         const corners = [
@@ -146,11 +160,11 @@ function addDamageMarks(part, hitX, hitY) {
             { x: part.w, y: part.h }
         ];
 
-        // Nächste Ecke zum Treffer suchen
         let nearest = 0;
         let shortest = Infinity;
 
         corners.forEach((corner, index) => {
+
             const distance = Math.hypot(
                 localX - corner.x,
                 localY - corner.y
@@ -164,29 +178,38 @@ function addDamageMarks(part, hitX, hitY) {
 
         part.chips.push({
             corner: nearest,
-            size: 12 + Math.random() * 22
+            size: 15 + Math.random() * 25
         });
 
         createParticles(hitX, hitY, 8);
     }
 
-    // Splitter bei jedem Treffer
-    createSplinters(hitX, hitY, 3 + Math.floor(Math.random() * 5));
+    createSplinters(hitX, hitY, 5 + Math.floor(Math.random() * 6));
 }
+
+
 
 
 function drawDamageMarks(part, x, y) {
 
-    // Risse zeichnen
-    ctx.lineCap = "round";
+    ctx.save();
 
+    // Verhindert, dass Risse außerhalb der Front erscheinen
+    ctx.beginPath();
+    ctx.rect(x, y, part.w, part.h);
+    ctx.clip();
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Alle Risse zeichnen
     part.crackLines.forEach(points => {
 
         if (points.length < 2) return;
 
-        // Dunkler Riss
-        ctx.strokeStyle = "#333";
-        ctx.lineWidth = 3;
+        // Dunkler, breiter Riss
+        ctx.strokeStyle = "#292929";
+        ctx.lineWidth = 4;
 
         ctx.beginPath();
         ctx.moveTo(x + points[0].x, y + points[0].y);
@@ -197,9 +220,9 @@ function drawDamageMarks(part, x, y) {
 
         ctx.stroke();
 
-        // Helle Kante des Risses
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
-        ctx.lineWidth = 1;
+        // Helle Kante für einen plastischen Effekt
+        ctx.strokeStyle = "rgba(255,255,255,0.85)";
+        ctx.lineWidth = 1.5;
 
         ctx.beginPath();
         ctx.moveTo(x + points[0].x - 1, y + points[0].y - 1);
@@ -211,7 +234,9 @@ function drawDamageMarks(part, x, y) {
         ctx.stroke();
     });
 
-    // Abgeplatzte Ecken
+    ctx.restore();
+
+    // Abgeplatzte Ecken wie bisher zeichnen
     part.chips.forEach(chip => {
 
         const s = chip.size;
@@ -249,6 +274,7 @@ function drawDamageMarks(part, x, y) {
         ctx.stroke();
     });
 }
+
 
 
 
