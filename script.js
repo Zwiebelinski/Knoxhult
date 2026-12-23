@@ -624,8 +624,8 @@ function hitKitchen(x, y) {
 
     hits++;
 
-    // Zufälliger Schaden zwischen 20 und 30
-    let currentDamage = Math.floor(Math.random() * 11) + 20;
+    // Zufälliger Schaden zwischen 25 und 30
+    let currentDamage = Math.floor(Math.random() * 6) + 25;
 
     // Gesamtküche beschädigen
     health = Math.max(0, health - currentDamage);
