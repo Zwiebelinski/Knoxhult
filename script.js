@@ -624,13 +624,13 @@ function hitKitchen(x, y) {
 
     hits++;
 
-    let currentDamage = Math.floor(Math.random() * 6) + 20;
+    let currentDamage = Math.floor(Math.random() * 11) + 20;
 
     health = Math.max(0, health - currentDamage);
     damage += currentDamage;
 
     // Bauteil beschädigen
-    part.hp -= Math.floor(Math.random() * 6) + 20;
+    part.hp -= Math.floor(Math.random() * 11) + 20;
 
     // Risse und abgeplatzte Ecken erzeugen
     addDamageMarks(part, x, y);
