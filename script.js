@@ -619,8 +619,8 @@ function checkKitchenDestroyed() {
 
     if (allBroken && !destroyed) {
         health = 0;
-        updateUI();
         destroyEverything();
+        updateUI();
     }
 }
 
@@ -663,8 +663,6 @@ function hitKitchen(x, y) {
         breakPart(part);
     }
 
-    checkKitchenDestroyed();
-
     // Trefferpartikel
     createParticles(x, y, 10);
 
@@ -681,16 +679,22 @@ function hitKitchen(x, y) {
 
     updateUI();
 
-    // Kompletter Küchen-Kollaps
-    if (health <= 0) {
+    // Prüfen, ob die Küche komplett zerstört ist
+    if (health <= 0 || parts.every(part => part.broken)) {
+
+        health = 0;
         destroyEverything();
+        updateUI();
+        return;
     }
 }
 
-// Alles zerstören
 function destroyEverything() {
 
+    if (destroyed) return;
+
     destroyed = true;
+    health = 0;
 
     parts.forEach(part => {
 
@@ -703,6 +707,8 @@ function destroyEverything() {
 
     document.getElementById("message").textContent =
         "💀 TOTALSCHADEN! DIE KNOXHULT IST VERNICHTET!";
+
+    updateUI();
 }
 
 // Physik
